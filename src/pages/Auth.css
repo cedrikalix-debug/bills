@@ -1,0 +1,131 @@
+.auth-screen {
+  min-height: 100svh;
+  background: var(--ink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+.auth-card {
+  background: var(--paper);
+  border-radius: 20px;
+  padding: 44px 40px;
+  width: 100%;
+  max-width: 400px;
+  text-align: center;
+}
+
+.auth-card .brand {
+  font-family: var(--disp);
+  font-weight: 900;
+  font-size: 1.6rem;
+  letter-spacing: -0.04em;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 8px;
+  text-decoration: none;
+  color: inherit;
+}
+
+.auth-card .brand .mk {
+  width: 26px;
+  height: 26px;
+  background: var(--ink);
+  border-radius: 6px;
+  position: relative;
+}
+
+.auth-card .brand .mk::after {
+  content: "";
+  position: absolute;
+  inset: 6px;
+  background: var(--lime);
+  border-radius: 2px;
+}
+
+.auth-card p.sub {
+  color: var(--muted);
+  font-size: 0.95rem;
+  margin-bottom: 26px;
+}
+
+.auth-card label {
+  display: block;
+  text-align: left;
+  font-size: 0.82rem;
+  font-weight: 600;
+  margin-bottom: 6px;
+  margin-top: 16px;
+}
+
+.auth-card input {
+  width: 100%;
+  padding: 13px 15px;
+  border: 1.5px solid var(--line-d);
+  border-radius: 10px;
+  font-family: var(--body);
+  font-size: 0.95rem;
+  background: var(--cream);
+}
+
+.auth-card input:focus {
+  outline: none;
+  border-color: var(--violet);
+}
+
+.auth-card .btn-auth {
+  width: 100%;
+  background: var(--ink);
+  color: var(--cream);
+  padding: 14px;
+  border-radius: 10px;
+  font-weight: 600;
+  font-size: 1rem;
+  margin-top: 24px;
+  transition: background 0.12s;
+}
+
+.auth-card .btn-auth:hover:not(:disabled) {
+  background: var(--violet);
+}
+
+.auth-card .btn-auth:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.auth-card .switch {
+  display: block;
+  margin-top: 18px;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.auth-card .switch a {
+  color: var(--violet);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.auth-card .error-note {
+  font-size: 0.85rem;
+  color: #b3261e;
+  background: #ffe1d8;
+  border-radius: 8px;
+  padding: 10px 12px;
+  margin-top: 18px;
+  text-align: left;
+}
+
+.auth-card .info-note {
+  font-size: 0.85rem;
+  color: var(--ink);
+  background: var(--lime);
+  border-radius: 8px;
+  padding: 10px 12px;
+  margin-top: 18px;
+  text-align: left;
+}

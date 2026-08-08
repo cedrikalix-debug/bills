@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Billable · Platform Blueprint</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --black:#0a0a0a;--cream:#f3f1ea;--paper:#fbfaf6;--lime:#c6f24e;--violet:#5b4bff;
+    --coral:#ff5c39;--ink:#0a0a0a;--muted:#6b6b66;--line:#e2e0d8;--line-d:#d4d2c8;
+    --good:#2fa36b;
+    --disp:"Archivo",sans-serif;--body:"Space Grotesk",sans-serif;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:var(--cream);color:var(--ink);font-family:var(--body);-webkit-font-smoothing:antialiased}
+  ::selection{background:var(--lime)}
+  button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+
+  /* banner */
+  .demo-banner{background:var(--ink);color:var(--cream);text-align:center;padding:9px;font-size:.8rem;letter-spacing:.02em}
+  .demo-banner b{color:var(--lime)}
+
+  .app{display:grid;grid-template-columns:230px 1fr;min-height:100vh}
+
+  /* sidebar */
+  .side{background:var(--paper);border-right:1.5px solid var(--ink);padding:22px 16px;display:flex;flex-direction:column;gap:6px}
+  .brand{font-family:var(--disp);font-weight:900;font-size:1.3rem;letter-spacing:-.04em;display:flex;align-items:center;gap:8px;padding:6px 10px 20px}
+  .brand .mk{width:22px;height:22px;background:var(--ink);border-radius:5px;position:relative}
+  .brand .mk::after{content:"";position:absolute;inset:5px;background:var(--lime);border-radius:2px}
+  .nav-lbl{font-size:.7rem;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);padding:14px 10px 6px;font-weight:600}
+  .nav-item{display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:9px;font-size:.92rem;font-weight:500;color:var(--ink);transition:background .12s;width:100%;text-align:left}
+  .nav-item:hover{background:var(--cream)}
+  .nav-item.active{background:var(--ink);color:var(--cream)}
+  .nav-item .ic{width:17px;height:17px;flex-shrink:0}
+  .side-foot{margin-top:auto;padding:12px 10px;border-top:1.5px solid var(--line);display:flex;align-items:center;gap:10px;font-size:.84rem}
+  .avatar{width:30px;height:30px;border-radius:50%;background:var(--violet);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:.8rem;flex-shrink:0}
+
+  /* main */
+  .main{padding:34px 40px;overflow-y:auto}
+  .page-head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:30px;flex-wrap:wrap;gap:16px}
+  h1{font-family:var(--disp);font-weight:800;font-size:1.9rem;letter-spacing:-.03em}
+  .page-head p{color:var(--muted);margin-top:5px;font-size:.95rem}
+  .btn{padding:11px 18px;border-radius:9px;font-weight:600;font-size:.9rem;border:1.5px solid var(--ink);transition:transform .1s,background .12s}
+  .btn-primary{background:var(--ink);color:var(--cream)}
+  .btn-primary:hover{background:var(--violet);border-color:var(--violet);transform:translateY(-1px)}
+  .btn-lime{background:var(--lime)}
+  .btn-ghost{background:transparent}
+  .btn-ghost:hover{background:var(--ink);color:var(--cream)}
+
+  .view{display:none;animation:fade .3s ease}
+  .view.active{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+  /* stat cards */
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:14px}
+  .stat{background:var(--paper);border:1.5px solid var(--ink);border-radius:14px;padding:20px}
+  .stat.accent-v{background:var(--violet);color:#fff;border-color:var(--violet)}
+  .stat.accent-l{background:var(--lime);border-color:var(--ink)}
+  .stat .lbl{font-size:.76rem;text-transform:uppercase;letter-spacing:.08em;opacity:.75;margin-bottom:12px;font-weight:600}
+  .stat .val{font-family:var(--disp);font-weight:900;font-size:2.3rem;line-height:1;letter-spacing:-.03em}
+  .stat .val small{font-size:1rem;font-weight:600}
+  .stat .delta{font-size:.8rem;margin-top:8px;font-weight:500}
+  .stat .delta.up{color:var(--good)}
+  .stat.accent-v .delta.up,.stat.accent-l .delta.up{color:inherit;opacity:.8}
+  @media(max-width:900px){.stats{grid-template-columns:1fr 1fr}}
+
+  /* panels */
+  .grid2{display:grid;grid-template-columns:1.5fr 1fr;gap:14px;margin-top:14px}
+  @media(max-width:1000px){.grid2{grid-template-columns:1fr}}
+  .panel{background:var(--paper);border:1.5px solid var(--ink);border-radius:14px;overflow:hidden}
+  .panel-head{padding:18px 22px;border-bottom:1.5px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+  .panel-head h3{font-family:var(--disp);font-weight:700;font-size:1.05rem;letter-spacing:-.01em}
+  .panel-head .link{font-size:.82rem;color:var(--violet);font-weight:600}
+
+  /* team table */
+  .trow{display:grid;grid-template-columns:1.4fr 1.6fr auto;gap:14px;padding:15px 22px;border-bottom:1.5px solid var(--line);align-items:center}
+  .trow:last-child{border-bottom:none}
+  .person{display:flex;align-items:center;gap:11px}
+  .person .avatar{width:34px;height:34px}
+  .person .nm{font-weight:600;font-size:.92rem}
+  .person .rl{font-size:.78rem;color:var(--muted)}
+  .prog{height:7px;background:var(--line);border-radius:5px;overflow:hidden}
+  .prog i{display:block;height:100%;background:var(--ink);border-radius:5px}
+  .prog.hi i{background:var(--good)}
+  .prog-lbl{font-size:.76rem;color:var(--muted);margin-top:5px}
+  .pill{font-size:.72rem;font-weight:600;padding:5px 11px;border-radius:100px;border:1.5px solid var(--ink);white-space:nowrap}
+  .pill.done{background:var(--lime)}
+  .pill.active{background:var(--paper)}
+  .pill.idle{background:transparent;color:var(--muted);border-color:var(--line-d)}
+
+  /* adoption list */
+  .adopt{padding:8px 0}
+  .arow{display:flex;justify-content:space-between;align-items:center;padding:12px 22px;font-size:.9rem}
+  .arow .t{font-weight:500}
+  .arow .n{font-weight:700;font-family:var(--disp)}
+  .arow .bar{flex-grow:1;height:6px;background:var(--line);border-radius:4px;margin:0 16px;overflow:hidden}
+  .arow .bar i{display:block;height:100%;background:var(--violet);border-radius:4px}
+
+  /* employee cards */
+  .assign-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+  @media(max-width:900px){.assign-grid{grid-template-columns:1fr}}
+  .task-card{background:var(--paper);border:1.5px solid var(--ink);border-radius:14px;padding:22px;display:flex;flex-direction:column;gap:14px}
+  .task-card .top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+  .task-card .tag{font-size:.72rem;font-weight:600;padding:4px 10px;border-radius:100px;background:var(--cream);border:1.5px solid var(--line-d)}
+  .task-card h4{font-family:var(--disp);font-weight:700;font-size:1.15rem;letter-spacing:-.01em;line-height:1.2}
+  .task-card p{font-size:.88rem;color:var(--muted);line-height:1.45}
+  .task-card .foot{display:flex;justify-content:space-between;align-items:center;margin-top:auto}
+  .task-card .meta{font-size:.8rem;color:var(--muted)}
+  .task-card.done{opacity:.62}
+  .task-card.done h4{text-decoration:line-through;text-decoration-thickness:1.5px}
+  .mini-btn{padding:8px 15px;border-radius:8px;font-size:.84rem;font-weight:600;border:1.5px solid var(--ink)}
+  .mini-btn.go{background:var(--lime)}
+  .mini-btn.go:hover{background:var(--ink);color:var(--cream)}
+
+  /* library */
+  .lib-tabs{display:flex;gap:8px;margin-bottom:20px}
+  .lib-tab{padding:8px 16px;border-radius:100px;font-size:.86rem;font-weight:600;border:1.5px solid var(--ink);background:transparent}
+  .lib-tab.on{background:var(--ink);color:var(--cream)}
+  .lib-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  @media(max-width:1000px){.lib-grid{grid-template-columns:1fr 1fr}}
+  @media(max-width:680px){.lib-grid{grid-template-columns:1fr}}
+  .lib-card{background:var(--paper);border:1.5px solid var(--ink);border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:12px;transition:transform .12s}
+  .lib-card:hover{transform:translateY(-3px)}
+  .lib-card .kind{display:inline-flex;align-items:center;gap:7px;font-size:.74rem;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+  .lib-card .kind .dot{width:8px;height:8px;border-radius:50%}
+  .dot.train{background:var(--violet)}
+  .dot.flow{background:var(--coral)}
+  .dot.prompt{background:var(--good)}
+  .lib-card h4{font-family:var(--disp);font-weight:700;font-size:1.1rem;letter-spacing:-.01em;line-height:1.2}
+  .lib-card p{font-size:.85rem;color:var(--muted);line-height:1.45;flex-grow:1}
+  .lib-card .cardfoot{display:flex;justify-content:space-between;align-items:center;padding-top:6px}
+  .lib-card .save{font-size:.8rem;font-weight:600}
+  .lib-card .assign-b{font-size:.82rem;font-weight:600;color:var(--violet)}
+
+  .hint{background:var(--lime);border:1.5px solid var(--ink);border-radius:12px;padding:14px 18px;font-size:.88rem;margin-bottom:22px;display:flex;gap:10px;align-items:center}
+  .hint b{font-weight:700}
+  @media(max-width:760px){.app{grid-template-columns:1fr}.side{display:none}.main{padding:24px 20px}}
+</style>
+</head>
+<body>
+
+<div class="demo-banner">Interactive blueprint · click the sidebar to move between <b>Manager</b>, <b>Employee</b> and <b>Library</b> views</div>
+
+<div class="app">
+  <aside class="side">
+    <a href="/" class="brand" style="text-decoration:none;color:inherit"><span class="mk"></span>Billable</a>
+
+    <div class="nav-lbl">Manager</div>
+    <button class="nav-item active" onclick="show('dashboard',this)">
+      <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg>
+      Dashboard
+    </button>
+    <button class="nav-item" onclick="show('library',this)">
+      <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+      Content Library
+    </button>
+
+    <div class="nav-lbl">Employee</div>
+    <button class="nav-item" onclick="show('employee',this)">
+      <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+      My Learning
+    </button>
+
+    <div class="side-foot">
+      <div class="avatar">CJ</div>
+      <div><div style="font-weight:600">Cedrik</div><div style="font-size:.76rem;color:var(--muted)">Apex Recruitment</div></div>
+    </div>
+  </aside>
+
+  <main class="main">
+
+    <!-- ===== MANAGER DASHBOARD ===== -->
+    <section class="view active" id="dashboard">
+      <div class="page-head">
+        <div>
+          <h1>Team adoption</h1>
+          <p>How your desk is picking up AI, and what it's giving back.</p>
+        </div>
+        <button class="btn btn-primary" onclick="show('library',document.querySelectorAll('.nav-item')[1])">+ Assign training</button>
+      </div>
+
+      <div class="stats">
+        <div class="stat accent-l">
+          <div class="lbl">Time reclaimed · this month</div>
+          <div class="val">64<small> hrs</small></div>
+          <div class="delta up">↑ 18 hrs vs last month</div>
+        </div>
+        <div class="stat">
+          <div class="lbl">Team trained</div>
+          <div class="val">6<small>/8</small></div>
+          <div class="delta up">2 in progress</div>
+        </div>
+        <div class="stat">
+          <div class="lbl">Active AI users</div>
+          <div class="val">7<small>/8</small></div>
+          <div class="delta up">↑ from 3 last month</div>
+        </div>
+        <div class="stat accent-v">
+          <div class="lbl">Workflows in use</div>
+          <div class="val">12</div>
+          <div class="delta up">across the team</div>
+        </div>
+      </div>
+
+      <div class="grid2">
+        <div class="panel">
+          <div class="panel-head"><h3>Your team</h3><span class="link">Manage seats</span></div>
+          <div class="trow">
+            <div class="person"><div class="avatar" style="background:var(--coral)">SM</div><div><div class="nm">Sarah M.</div><div class="rl">360 Consultant</div></div></div>
+            <div><div class="prog hi"><i style="width:100%"></i></div><div class="prog-lbl">All 5 modules complete</div></div>
+            <span class="pill done">Adopted</span>
+          </div>
+          <div class="trow">
+            <div class="person"><div class="avatar" style="background:var(--violet)">TK</div><div><div class="nm">Tom K.</div><div class="rl">Resourcer</div></div></div>
+            <div><div class="prog hi"><i style="width:80%"></i></div><div class="prog-lbl">4 of 5 modules</div></div>
+            <span class="pill active">Active</span>
+          </div>
+          <div class="trow">
+            <div class="person"><div class="avatar" style="background:var(--good)">PD</div><div><div class="nm">Priya D.</div><div class="rl">360 Consultant</div></div></div>
+            <div><div class="prog"><i style="width:40%"></i></div><div class="prog-lbl">2 of 5 modules</div></div>
+            <span class="pill active">Active</span>
+          </div>
+          <div class="trow">
+            <div class="person"><div class="avatar" style="background:#8a7a5c">RB</div><div><div class="nm">Ryan B.</div><div class="rl">Trainee</div></div></div>
+            <div><div class="prog"><i style="width:8%"></i></div><div class="prog-lbl">Just started</div></div>
+            <span class="pill idle">Not started</span>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><h3>Most-used workflows</h3></div>
+          <div class="adopt">
+            <div class="arow"><span class="t">Screen CVs against a spec</span><span class="bar"><i style="width:92%"></i></span><span class="n">92%</span></div>
+            <div class="arow"><span class="t">Boolean from a brief</span><span class="bar"><i style="width:74%"></i></span><span class="n">74%</span></div>
+            <div class="arow"><span class="t">Candidate outreach</span><span class="bar"><i style="width:61%"></i></span><span class="n">61%</span></div>
+            <div class="arow"><span class="t">Job brief → advert</span><span class="bar"><i style="width:48%"></i></span><span class="n">48%</span></div>
+            <div class="arow"><span class="t">Notes → submission</span><span class="bar"><i style="width:35%"></i></span><span class="n">35%</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== EMPLOYEE VIEW ===== -->
+    <section class="view" id="employee">
+      <div class="page-head">
+        <div>
+          <h1>My learning</h1>
+          <p>Training and workflows Sarah assigned you. Finish these, use them on live desks.</p>
+        </div>
+        <a href="billable-learning.html" class="btn btn-lime" style="text-decoration:none">Open full learning platform →</a>
+      </div>
+
+      <div class="hint">✦ <span><b>How it works:</b> each module ends with a workflow you run on your own live roles, so you learn by doing the actual job faster.</span></div>
+
+      <div class="assign-grid">
+        <div class="task-card">
+          <div class="top"><span class="tag">Training + workflow</span><span style="font-size:.8rem;color:var(--good);font-weight:600">● Assigned</span></div>
+          <h4>Screen a stack of CVs against a spec</h4>
+          <p>Learn the safe, bias-checked way to shortlist, then run it on a real role. Cuts screening from ~20 min to ~5.</p>
+          <div class="foot"><span class="meta">~15 min · saves 15 min/role</span><a href="billable-lesson.html" class="mini-btn go" style="text-decoration:none">Start →</a></div>
+        </div>
+        <div class="task-card">
+          <div class="top"><span class="tag">Prompt pack</span><span style="font-size:.8rem;color:var(--good);font-weight:600">● Assigned</span></div>
+          <h4>Write a Boolean search from a client brief</h4>
+          <p>Turn a messy brief into a clean Boolean string in seconds. Includes the reusable prompt for your desk.</p>
+          <div class="foot"><span class="meta">~10 min · saves 15 min/search</span><button class="mini-btn go">Start →</button></div>
+        </div>
+        <div class="task-card">
+          <div class="top"><span class="tag">Workflow</span><span style="font-size:.8rem;color:var(--good);font-weight:600">● Assigned</span></div>
+          <h4>Build a 5-touch outreach sequence</h4>
+          <p>Personalised candidate outreach that doesn't read like a template. Learn the method, keep the workflow.</p>
+          <div class="foot"><span class="meta">~12 min · saves 25 min/campaign</span><button class="mini-btn go">Start →</button></div>
+        </div>
+        <div class="task-card done">
+          <div class="top"><span class="tag">Training + workflow</span><span style="font-size:.8rem;color:var(--muted);font-weight:600">✓ Done</span></div>
+          <h4>Turn interview notes into a submission</h4>
+          <p>Completed last week. You've used this on 4 candidates so far.</p>
+          <div class="foot"><span class="meta">Used 4 times</span><button class="mini-btn">Re-open</button></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== CONTENT LIBRARY ===== -->
+    <section class="view" id="library">
+      <div class="page-head">
+        <div>
+          <h1>Content library</h1>
+          <p>Pick training and workflows, then assign them to your team.</p>
+        </div>
+        <button class="btn btn-ghost">Request a workflow</button>
+      </div>
+
+      <div class="lib-tabs">
+        <button class="lib-tab on">All</button>
+        <button class="lib-tab">Training</button>
+        <button class="lib-tab">Workflows</button>
+        <button class="lib-tab">Prompt packs</button>
+      </div>
+
+      <div class="lib-grid">
+        <div class="lib-card">
+          <span class="kind"><span class="dot train"></span>Training</span>
+          <h4>Screen CVs against a spec</h4>
+          <p>The safe, bias-checked method for shortlisting fast. Ends in a workflow they run on live roles.</p>
+          <div class="cardfoot"><a href="billable-lesson.html" class="save" style="color:var(--violet);text-decoration:underline;text-underline-offset:2px">Preview lesson</a><button class="assign-b">Assign →</button></div>
+        </div>
+        <div class="lib-card">
+          <span class="kind"><span class="dot prompt"></span>Prompt pack</span>
+          <h4>Boolean from a brief</h4>
+          <p>Reusable prompts that turn any client brief into a clean Boolean search string in seconds.</p>
+          <div class="cardfoot"><span class="save">Saves ~15 min/search</span><button class="assign-b">Assign →</button></div>
+        </div>
+        <div class="lib-card">
+          <span class="kind"><span class="dot flow"></span>Workflow</span>
+          <h4>Job brief → compliant advert</h4>
+          <p>Drop in the brief, get a tone-matched, compliant advert ready to post. Fully editable.</p>
+          <div class="cardfoot"><span class="save">Saves ~20 min/advert</span><button class="assign-b">Assign →</button></div>
+        </div>
+        <div class="lib-card">
+          <span class="kind"><span class="dot flow"></span>Workflow</span>
+          <h4>5-touch outreach sequence</h4>
+          <p>Personalised candidate outreach that lands. Learn the why, keep the reusable sequence.</p>
+          <div class="cardfoot"><span class="save">Saves ~25 min/campaign</span><button class="assign-b">Assign →</button></div>
+        </div>
+        <div class="lib-card">
+          <span class="kind"><span class="dot train"></span>Training</span>
+          <h4>Notes → client submission</h4>
+          <p>Turn rough interview notes into a polished, client-ready submission in one pass.</p>
+          <div class="cardfoot"><span class="save">Saves ~25 min/candidate</span><button class="assign-b">Assign →</button></div>
+        </div>
+        <div class="lib-card">
+          <span class="kind"><span class="dot train"></span>Training</span>
+          <h4>Build your own desk skill</h4>
+          <p>Advanced: teach consultants to build a reusable AI skill for a task unique to their desk.</p>
+          <div class="cardfoot"><span class="save">Advanced</span><button class="assign-b">Assign →</button></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<script>
+  function show(id, btn){
+    document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+    if(btn) btn.classList.add('active');
+    document.querySelector('.main').scrollTo(0,0);
+  }
+  // library tab toggle (visual only in blueprint)
+  document.querySelectorAll('.lib-tab').forEach(t=>t.addEventListener('click',()=>{
+    document.querySelectorAll('.lib-tab').forEach(x=>x.classList.remove('on'));
+    t.classList.add('on');
+  }));
+</script>
+</body>
+</html>

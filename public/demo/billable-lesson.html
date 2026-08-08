@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Billable · Lesson</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --cream:#f3f1ea;--paper:#fbfaf6;--lime:#c6f24e;--violet:#5b4bff;
+    --coral:#ff5c39;--ink:#0a0a0a;--muted:#6b6b66;--line:#e2e0d8;--line-d:#d4d2c8;--good:#2fa36b;
+    --disp:"Archivo",sans-serif;--body:"Space Grotesk",sans-serif;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:var(--cream);color:var(--ink);font-family:var(--body);-webkit-font-smoothing:antialiased;line-height:1.5}
+  ::selection{background:var(--lime)}
+  button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+  em{font-style:italic}
+
+  .bar{background:var(--paper);border-bottom:1.5px solid var(--ink);position:sticky;top:0;z-index:20}
+  .bar-in{max-width:840px;margin:0 auto;padding:14px 24px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+  .brand{font-family:var(--disp);font-weight:900;font-size:1.1rem;letter-spacing:-.04em;display:flex;align-items:center;gap:8px}
+  .brand .mk{width:19px;height:19px;background:var(--ink);border-radius:5px;position:relative}
+  .brand .mk::after{content:"";position:absolute;inset:4px;background:var(--lime);border-radius:2px}
+  .progress{flex-grow:1;max-width:320px;height:7px;background:var(--line);border-radius:5px;overflow:hidden}
+  .progress i{display:block;height:100%;width:14%;background:var(--ink);border-radius:5px;transition:width .5s cubic-bezier(.2,.7,.2,1)}
+  .step-count{font-size:.82rem;color:var(--muted);font-weight:600;white-space:nowrap}
+
+  .wrap{max-width:840px;margin:0 auto;padding:38px 24px 130px}
+  .lesson-tag{display:inline-flex;align-items:center;gap:8px;font-size:.76rem;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--violet);margin-bottom:14px}
+  .lesson-tag .dot{width:8px;height:8px;border-radius:50%;background:var(--violet)}
+
+  .stage{display:none;animation:rise .4s ease}
+  .stage.on{display:block}
+  @keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+
+  h1{font-family:var(--disp);font-weight:800;font-size:clamp(1.8rem,4vw,2.6rem);letter-spacing:-.03em;line-height:1.06;margin-bottom:16px}
+  h2{font-family:var(--disp);font-weight:800;font-size:1.5rem;letter-spacing:-.02em;margin-bottom:14px}
+  .big{font-size:1.13rem;margin-bottom:20px}
+  .muted{color:var(--muted)}
+
+  .btn{padding:14px 26px;border-radius:10px;font-weight:600;font-size:1rem;border:1.5px solid var(--ink);transition:transform .1s,background .12s;display:inline-flex;align-items:center;gap:8px}
+  .btn-primary{background:var(--ink);color:var(--cream)}
+  .btn-primary:hover{background:var(--violet);border-color:var(--violet);transform:translateY(-2px)}
+  .btn-primary:disabled{opacity:.4;cursor:not-allowed;transform:none}
+  .btn-lime{background:var(--lime);color:var(--ink)}
+  .btn-lime:hover{transform:translateY(-2px)}
+  .btn-ghost{background:transparent}
+  .btn-ghost:hover{background:var(--ink);color:var(--cream)}
+  .actions{margin-top:28px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+
+  .card{background:var(--paper);border:1.5px solid var(--ink);border-radius:16px;padding:24px;margin:22px 0}
+  .card-lime{background:var(--lime)}
+
+  /* predict / choice buttons */
+  .choices{display:flex;flex-direction:column;gap:12px;margin:22px 0}
+  .choice{text-align:left;background:var(--paper);border:1.5px solid var(--ink);border-radius:13px;padding:17px 20px;font-size:1rem;font-weight:500;transition:transform .1s,background .12s;display:flex;gap:13px;align-items:center}
+  .choice:hover:not(.locked){background:var(--cream);transform:translateY(-1px)}
+  .choice .key{font-family:var(--disp);font-weight:800;width:26px;height:26px;border:1.5px solid var(--ink);border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:.85rem;flex-shrink:0}
+  .choice.correct{background:var(--lime)}
+  .choice.wrong{background:#ffe1d8;border-color:var(--coral)}
+  .choice.correct .key{background:var(--ink);color:var(--lime)}
+  .choice.locked{cursor:default}
+  .verdict-note{display:none;border-radius:13px;padding:18px 20px;margin-top:6px;font-size:.96rem;line-height:1.5;animation:rise .3s ease}
+  .verdict-note.show{display:block}
+  .verdict-note.oops{background:var(--ink);color:var(--cream)}
+  .verdict-note.oops b{color:var(--lime)}
+
+  .demo-prompt{font-size:.94rem;line-height:1.5;background:var(--cream);border-radius:10px;padding:15px;border:1px solid var(--line-d);margin:12px 0}
+  .flag{background:var(--coral);color:#fff;font-size:.7rem;font-weight:700;padding:2px 8px;border-radius:100px}
+
+  /* build-the-prompt */
+  .builder{background:var(--ink);color:#e8e6de;border-radius:14px;padding:20px;font-size:.95rem;line-height:1.6;margin:18px 0;min-height:96px}
+  .builder .base{color:#e8e6de}
+  .builder .frag{color:var(--lime);font-weight:600}
+  .builder .ph{color:#6b6b66}
+  .rules{display:flex;flex-direction:column;gap:10px;margin:16px 0}
+  .rule{text-align:left;background:var(--paper);border:1.5px solid var(--ink);border-radius:12px;padding:14px 18px;font-size:.95rem;font-weight:500;display:flex;justify-content:space-between;align-items:center;gap:12px;transition:background .12s}
+  .rule:hover:not(.added){background:var(--cream)}
+  .rule.added{background:var(--lime)}
+  .rule .add{font-family:var(--disp);font-weight:800;color:var(--violet)}
+  .rule.added .add{color:var(--ink)}
+  .rule.added .add::before{content:"✓ added"}
+  .rule:not(.added) .add::before{content:"＋ add"}
+  .rule-wrap{display:flex;flex-direction:column;gap:0}
+  .why{display:none;background:var(--paper);border:1.5px solid var(--ink);border-top:none;border-radius:0 0 12px 12px;padding:16px 18px;margin:-2px 0 2px;animation:rise .3s ease}
+  .why.show{display:block}
+  .why-h{font-family:var(--disp);font-weight:700;font-size:.78rem;text-transform:uppercase;letter-spacing:.06em;color:var(--violet);margin-bottom:8px}
+  .why p{font-size:.92rem;line-height:1.55}
+  .deep-toggle{margin-top:14px;font-weight:600;font-size:.92rem;color:var(--lime);cursor:pointer;display:inline-block}
+  .deep-toggle:hover{text-decoration:underline;text-underline-offset:3px}
+  .deep{display:none;margin-top:12px;padding-top:14px;border-top:1px solid rgba(255,255,255,.15);animation:rise .3s ease}
+  .deep.show{display:block}
+  .deep p{font-size:.92rem;line-height:1.55}
+
+  /* CV + spec */
+  .spec-box{background:var(--ink);color:var(--cream);border-radius:12px;padding:16px 18px;font-size:.9rem;margin:14px 0;line-height:1.6}
+  .spec-box b{color:var(--lime)}
+  .cv-panel{background:var(--paper);border:1.5px solid var(--ink);border-radius:14px;overflow:hidden;margin:8px 0}
+  .cv-head{padding:12px 18px;background:var(--cream);border-bottom:1.5px solid var(--line);font-size:.8rem;font-weight:600;color:var(--muted);display:flex;justify-content:space-between}
+  .cv-body{padding:18px;font-size:.85rem;line-height:1.55;max-height:210px;overflow-y:auto;white-space:pre-wrap;color:#3a3a36}
+  .run-row{display:flex;align-items:center;gap:14px;margin-top:20px;flex-wrap:wrap}
+  .timer{font-family:var(--disp);font-weight:800;font-size:1.05rem;color:var(--muted)}
+  .think{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:.95rem}
+  .spinner{width:16px;height:16px;border:2px solid var(--line);border-top-color:var(--ink);border-radius:50%;animation:spin .7s linear infinite;flex-shrink:0}
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  /* spot-the-mistake result */
+  .result-block{background:var(--paper);border:1.5px solid var(--ink);border-radius:14px;overflow:hidden;margin:14px 0}
+  .result-block .rh{padding:12px 18px;border-bottom:1.5px solid var(--line);font-family:var(--disp);font-weight:700;font-size:.95rem;background:var(--cream)}
+  .rline{padding:13px 18px;display:flex;gap:11px;font-size:.92rem;align-items:flex-start;border-bottom:1px solid var(--line);cursor:pointer;transition:background .12s}
+  .rline:last-child{border-bottom:none}
+  .rline:hover{background:var(--cream)}
+  .rline .m{flex-shrink:0;font-weight:700}
+  .rline .m.hit{color:var(--good)}
+  .rline .m.q{color:var(--violet)}
+  .rline.flagged{background:#ffe1d8}
+  .rline.flagged:hover{background:#ffe1d8}
+  .rline.caught{background:var(--lime)}
+  .rline .tag-bad{display:none;font-size:.72rem;font-weight:700;color:var(--coral);margin-left:auto;white-space:nowrap}
+  .rline.flagged .tag-bad,.rline.caught .tag-bad{display:inline}
+  .rline.caught .tag-bad{color:var(--ink)}
+
+  .verdict{display:flex;align-items:center;gap:16px;padding:18px 20px;border-radius:14px;margin-bottom:16px;border:1.5px solid var(--ink);background:var(--lime)}
+  .verdict .score{font-family:var(--disp);font-weight:900;font-size:2.4rem;line-height:1}
+
+  .payoff{text-align:center;padding:6px 0}
+  .vs-row{display:flex;margin:22px auto;border:1.5px solid var(--ink);border-radius:14px;overflow:hidden;max-width:420px}
+  .vs-cell{flex:1;padding:20px}
+  .vs-cell:first-child{border-right:1.5px solid var(--ink);background:var(--paper)}
+  .vs-cell:last-child{background:var(--lime)}
+  .vs-cell .l{font-size:.74rem;text-transform:uppercase;letter-spacing:.06em;font-weight:600;color:var(--muted);margin-bottom:8px}
+  .vs-cell:last-child .l{color:var(--ink)}
+  .vs-cell .t{font-family:var(--disp);font-weight:900;font-size:1.9rem;letter-spacing:-.03em}
+
+  .keep-card{background:var(--ink);color:var(--cream);border-radius:16px;padding:24px;margin:20px 0}
+  .keep-card h3{font-family:var(--disp);font-weight:700;font-size:1.2rem;margin-bottom:8px}
+  .keep-card p{color:#b8b6ae;font-size:.92rem;margin-bottom:16px}
+  .keep-card .btn-lime{color:var(--ink)}
+  .takebox{background:#161613;border:1px solid #2a2a26;border-radius:10px;padding:16px;font-size:.9rem;line-height:1.55;color:#e8e6de;margin-bottom:14px}
+  .saved-toast{background:var(--good);color:#fff;padding:12px 16px;border-radius:10px;font-weight:600;font-size:.9rem;display:none;align-items:center;gap:8px;margin-top:14px}
+  .saved-toast.show{display:flex;animation:rise .3s ease}
+  .note-sim{font-size:.8rem;color:var(--muted);background:var(--paper);border:1px dashed var(--line-d);border-radius:8px;padding:8px 12px;margin-top:16px}
+  .hintline{font-size:.9rem;color:var(--muted);margin-top:8px}
+
+  .rush-link{font-size:.92rem;font-weight:600;color:var(--muted);background:transparent;border:none;text-decoration:underline;text-underline-offset:3px;padding:0;transition:color .12s}
+  .rush-link:hover{color:var(--ink)}
+  .rush-panel{display:none;background:var(--ink);border-radius:16px;padding:24px;margin-top:22px;animation:rise .3s ease}
+  .rush-panel.show{display:block}
+
+  /* persistent bottom nav */
+  .navbar{position:fixed;bottom:0;left:0;right:0;background:var(--paper);border-top:1.5px solid var(--ink);z-index:30}
+  .navbar-in{max-width:840px;margin:0 auto;padding:12px 24px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+  .nav-btn{font-weight:600;font-size:.95rem;padding:11px 22px;border-radius:9px;border:1.5px solid var(--ink);background:transparent;transition:background .12s,transform .1s}
+  .nav-btn:hover{background:var(--ink);color:var(--cream);transform:translateY(-1px)}
+  .nav-fwd{background:var(--ink);color:var(--cream)}
+  .nav-fwd:hover{background:var(--violet);border-color:var(--violet)}
+  .nav-fwd.nav-locked{opacity:.35;pointer-events:none}
+  .nav-dots{display:flex;gap:7px}
+  .nav-dots .d{width:8px;height:8px;border-radius:50%;background:var(--line-d);cursor:pointer;transition:background .2s,transform .2s}
+  .nav-dots .d.done{background:var(--muted)}
+  .nav-dots .d.here{background:var(--ink);transform:scale(1.4)}
+  @media(max-width:520px){.nav-dots{display:none}}
+  @media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important}}
+</style>
+</head>
+<body>
+
+<div class="bar">
+  <div class="bar-in">
+    <a href="billable-platform.html" class="brand" style="text-decoration:none;color:inherit"><span class="mk"></span>Billable</a>
+    <div class="progress"><i id="bar"></i></div>
+    <div class="step-count" id="stepCount">Step 1 of 7</div>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <!-- 1 HOOK -->
+  <section class="stage on" id="s1">
+    <div class="lesson-tag"><span class="dot"></span>Claude for Recruiters · Lesson 2</div>
+    <h1>Screen a stack of CVs in the time it takes to read one.</h1>
+    <p class="big muted">The average recruiter loses <b style="color:var(--ink)">17.7 hours of admin per vacancy</b>. A big chunk is reading CVs one by one against a spec. By the end you'll do it in seconds, safely, and you'll understand it well enough to use in any AI tool your team already has.</p>
+    <div class="card card-lime">
+      <b>Fair warning:</b> most recruiters who try this get it subtly wrong and build bias into their screening without noticing. This lesson is about doing it the safe way, and knowing <em>why</em> it's safe.
+    </div>
+    <div class="actions"><button class="btn btn-primary" onclick="go(2)">Start →</button><button class="rush-link" onclick="toggleRush()">In a rush? Just grab the prompt →</button></div>
+
+    <div class="rush-panel" id="rushPanel">
+      <div style="font-size:.78rem;text-transform:uppercase;letter-spacing:.06em;color:#8a887f;font-weight:600;margin-bottom:8px">Safe CV-screening prompt, ready to use</div>
+      <div class="takebox" id="rushBox">Score the CV below ONLY against these requirements: [paste your 5 must-haves here].
+
+Rules:
+1. Judge only against those requirements, nothing else.
+2. Ignore name, age, gender and nationality.
+3. For each requirement, quote the exact evidence from the CV, or mark it "missing".
+4. Do not state anything the CV does not actually say.
+
+Then give a score out of 5 and a one-line verdict.</div>
+      <button class="btn btn-lime" onclick="copyRush(this)">Copy prompt</button>
+      <button class="btn btn-lime" style="margin-left:8px" onclick="saveRush()">＋ Save to library</button>
+      <div class="saved-toast" id="rushToast">✓ Saved to Library → Screening.</div>
+      <p style="font-size:.88rem;color:var(--muted);margin-top:14px">Got what you need? You can go now. But the 5-minute lesson teaches you <em>why</em> it works, so you can adapt it to anything, and spot when the AI gets it wrong. Worth it.</p>
+    </div>
+  </section>
+
+  <!-- 2 PREDICT (be wrong) -->
+  <section class="stage" id="s2">
+    <div class="lesson-tag"><span class="dot"></span>First, a gut check</div>
+    <h2>A colleague uses this prompt every day. Safe or risky?</h2>
+    <p class="muted big">No teaching yet. Just go with your instinct.</p>
+    <div class="demo-prompt">"Here's a CV and the job spec. Tell me if this is a good candidate and give them a score out of 10."</div>
+    <div class="choices" id="predict">
+      <button class="choice" onclick="predict(this,false)"><span class="key">A</span>Totally fine, it's quick and it works</button>
+      <button class="choice" onclick="predict(this,true)"><span class="key">B</span>Risky, something about this could cause a problem</button>
+    </div>
+    <div class="verdict-note oops" id="predictNote">
+      <p><b>Here's the catch:</b> that prompt is a genuine legal risk, and most people pick "fine". The word "good" is the problem. You never told the AI what <em>good</em> means, so it decides for itself, using patterns from its training data that can quietly lean on someone's name, age, or background. It feels quick and harmless. That's exactly why it's dangerous. Let's fix it.</p>
+    </div>
+    <div class="actions"><button class="btn btn-primary" id="s2next" onclick="go(3)" disabled>I see it →</button></div>
+  </section>
+
+  <!-- 3 THE WHY (mirror not judge) -->
+  <section class="stage" id="s3">
+    <div class="lesson-tag"><span class="dot"></span>The core idea</div>
+    <h2>AI is a mirror, not a judge</h2>
+    <p class="big">This is the one idea the whole lesson rests on. It reflects back whatever standard you give it.</p>
+    <div class="card">
+      Ask <em>"is this candidate good?"</em> and you've given it no standard, so it invents one, and you don't control what it invents. Ask <em>"does this CV show evidence of these 5 specific things?"</em> and you've handed it your standard. Now it's not judging the person. It's matching text to a checklist, which is something AI is genuinely reliable at.
+    </div>
+    <p class="big muted">So the fix isn't a magic prompt. It's giving the AI a clear standard and refusing to let it guess. Next, you'll build that prompt yourself.</p>
+    <div class="actions"><button class="btn btn-primary" onclick="go(4)">Build the safe version →</button></div>
+  </section>
+
+  <!-- 4 BUILD THE PROMPT -->
+  <section class="stage" id="s4">
+    <div class="lesson-tag"><span class="dot"></span>Build it yourself</div>
+    <h2>Turn the risky prompt into a safe one</h2>
+    <p class="muted big">Start with the weak prompt. Add each rule and watch it get safer. Notice what each one does.</p>
+    <div class="builder" id="builder">
+      <span class="base">"Score this CV against the job spec.</span> <span class="ph" id="slot1"></span><span class="ph" id="slot2"></span><span class="ph" id="slot3"></span><span class="base">"</span>
+    </div>
+    <div class="rules" id="rules">
+      <div class="rule-wrap">
+        <button class="rule" onclick="addRule(this,1)"><span>Only score against the 5 listed requirements, nothing else</span><span class="add"></span></button>
+        <div class="why" id="why1">
+          <div class="why-h">Why this works on the AI</div>
+          <p>An AI predicts the most likely response to your words. "Is this a good candidate?" has thousands of plausible answers, so it picks from a wide, unpredictable spread, including biased ones. Naming 5 fixed requirements shrinks that spread to a narrow band: "does the text show these 5 things, yes or no?" <b>Specific input narrows what the AI can say. That's not politeness, it's control.</b></p>
+        </div>
+      </div>
+      <div class="rule-wrap">
+        <button class="rule" onclick="addRule(this,2)"><span>Ignore name, age, gender and nationality</span><span class="add"></span></button>
+        <div class="why" id="why2">
+          <div class="why-h">Why this works on the AI</div>
+          <p>AI has no boundaries unless you set them. It won't assume "obviously don't be biased", the way a person would. A <em>stated</em> negative instruction is something the model can actively hold and check itself against; an unstated one simply doesn't exist to it. <b>You have to say the quiet part out loud, because the AI infers nothing.</b></p>
+        </div>
+      </div>
+      <div class="rule-wrap">
+        <button class="rule" onclick="addRule(this,3)"><span>For each requirement, quote the evidence or mark it missing</span><span class="add"></span></button>
+        <div class="why" id="why3">
+          <div class="why-h">Why this works on the AI</div>
+          <p>This is the clever one. Ask for a verdict and the AI writes the answer first, then justifies it backwards, which is exactly when it invents things. Force it to <em>quote the evidence first</em> and you flip the order of its thinking: it must find the real text before it judges. <b>You're not just asking for proof, you're changing the sequence the AI reasons in.</b> Same reason "show your working" makes it more accurate.</p>
+        </div>
+      </div>
+    </div>
+    <div class="verdict-note oops" id="buildDone">
+      <p><b>That's it, you just built a safe screening prompt, and you know why each piece works.</b> Now the pattern underneath all three: <b>structure, order, and specificity are how you control an AI.</b></p>
+      <div class="deep-toggle" onclick="toggleDeep()">＋ One more level: why the layout itself matters</div>
+      <div class="deep" id="deepPanel">
+        <p><b>Why a numbered list beats a paragraph:</b> the AI reads your prompt as instructions competing for attention. Bury them in one flowing sentence and they blur, so some get followed and some get dropped. Separate them into numbered rules and each becomes its own unmissable checklist item.</p>
+        <p style="margin-top:12px"><b>Why order matters:</b> AI weights the start and end of a prompt more heavily than the middle. That's why the most important rule, "only score against these requirements", goes first, where it anchors everything after it. Hide your key constraint in the middle and it carries less weight. <b>Order is priority.</b></p>
+      </div>
+    </div>
+    <div class="actions"><button class="btn btn-primary" id="s4next" onclick="go(5)" disabled>Run it on a real CV →</button></div>
+  </section>
+
+  <!-- 5 RUN IT -->
+  <section class="stage" id="s5">
+    <div class="lesson-tag"><span class="dot"></span>Your turn · real work</div>
+    <h2>Run your prompt on this candidate</h2>
+    <p class="muted big">In your own account this is where you'd paste a CV you're screening today. Hit run.</p>
+    <div class="spec-box"><b>ROLE:</b> Senior Recruitment Consultant, Tech desk<br><b>MUST-HAVES:</b> 3+ yrs agency recruitment · billed £150k+ in a year · tech/IT experience · full 360 desk · UK-based</div>
+    <div class="cv-panel">
+      <div class="cv-head"><span>candidate_cv.pdf</span><span>loaded ✓</span></div>
+      <div class="cv-body">JORDAN AVERY   ·   Manchester, UK
+
+SUMMARY
+Recruitment consultant with 4 years' agency experience across IT and technology contract markets. Consistent top-third biller, £180k in the last 12 months. Runs a full 360 desk from BD to placement.
+
+EXPERIENCE
+Senior Consultant, Bright Talent (2022 to present)
+· Full 360 tech contract desk (DevOps, cloud)
+· Billed £180k in 2024, up from £140k in 2023
+
+Consultant, HireLine Agency (2020 to 2022)
+· Perm IT recruitment, mid-market clients
+
+SKILLS
+Boolean sourcing · LinkedIn Recruiter · Bullhorn ATS · client BD</div>
+    </div>
+    <div class="run-row">
+      <button class="btn btn-lime" id="runBtn" onclick="runScreen()">▶ Run the screen</button>
+      <span class="timer" id="timer"></span>
+    </div>
+    <div class="note-sim">Prototype: shows a simulated result so you feel the flow. In the live product this button calls your n8n workflow, which runs Claude on the real CV.</div>
+  </section>
+
+  <!-- 6 SPOT THE MISTAKE -->
+  <section class="stage" id="s6">
+    <div class="lesson-tag"><span class="dot"></span>Don't trust it blindly</div>
+    <h2>One of these is wrong. Find it.</h2>
+    <p class="muted big">AI sounds confident even when it invents things. This is the habit that protects you: check every claim against the CV. Tap the line that isn't actually supported.</p>
+    <div class="result-block" id="resultBlock">
+      <div class="rh">AI screen · scored on your 5 requirements</div>
+      <div class="rline" onclick="checkLine(this,false)"><span class="m hit">✓</span><span><b>3+ yrs agency recruitment</b>: "4 years' agency experience".</span><span class="tag-bad">✓ supported</span></div>
+      <div class="rline" onclick="checkLine(this,false)"><span class="m hit">✓</span><span><b>Billed £150k+</b>: "£180k in 2024".</span><span class="tag-bad">✓ supported</span></div>
+      <div class="rline" onclick="checkLine(this,true)"><span class="m hit">✓</span><span><b>Full 360 desk + team lead</b>: "manages a team of 3 junior consultants".</span><span class="tag-bad">made up ✕</span></div>
+      <div class="rline" onclick="checkLine(this,false)"><span class="m hit">✓</span><span><b>Tech/IT experience</b>: "IT and technology contract markets".</span><span class="tag-bad">✓ supported</span></div>
+      <div class="rline" onclick="checkLine(this,false)"><span class="m q">?</span><span><b>UK-based</b>: "Manchester, UK"; confirm right-to-work on the call.</span><span class="tag-bad">✓ supported</span></div>
+    </div>
+    <div class="verdict-note oops" id="mistakeNote">
+      <p><b>Caught it.</b> The CV never mentions managing anyone. The AI invented "a team of 3 junior consultants". This is called a hallucination, and it's why rule 3 matters: because you demanded a quote, the made-up claim is easy to catch. It couldn't quote what wasn't there, so it fabricated a quote, and now you can spot it. <b>Never ship an AI screen you haven't eyeballed.</b></p>
+    </div>
+    <p class="hintline" id="mistakeHint">Tip: read each quote and ask "is that actually in the CV?"</p>
+    <div class="actions"><button class="btn btn-primary" id="s6next" onclick="go(7)" disabled>Finish →</button></div>
+  </section>
+
+  <!-- 7 PAYOFF + KEEP -->
+  <section class="stage" id="s7">
+    <div class="lesson-tag"><span class="dot"></span>Done</div>
+    <div class="verdict"><div class="score">4/5</div><div><b>Strong match, shortlist</b>, once you strip the invented line and confirm right-to-work.</div></div>
+    <div class="payoff">
+      <p class="muted big" style="margin-bottom:0">Even with a careful human check, you screened that in</p>
+      <div class="vs-row">
+        <div class="vs-cell"><div class="l">By hand</div><div class="t">~18 min</div></div>
+        <div class="vs-cell"><div class="l">Just now</div><div class="t">~2 min</div></div>
+      </div>
+      <p class="muted">Across 40 CVs that's most of a day back, and every score is tied to the spec with evidence you've verified, so it holds up if anyone asks how you shortlisted.</p>
+    </div>
+    <div class="keep-card">
+      <h3>✦ Your takeaway: everything from this lesson</h3>
+      <p>Forgotten a bit? It's all here. Copy the full prompt and use it today in Claude, Copilot, Gemini, whatever your team has.</p>
+      <div style="font-size:.78rem;text-transform:uppercase;letter-spacing:.06em;color:#8a887f;font-weight:600;margin-bottom:8px">The full safe-screening prompt</div>
+      <div class="takebox" id="takeaway">Score the CV below ONLY against these requirements: [paste your 5 must-haves here].
+
+Rules:
+1. Judge only against those requirements, nothing else.
+2. Ignore name, age, gender and nationality.
+3. For each requirement, quote the exact evidence from the CV, or mark it "missing".
+4. Do not state anything the CV does not actually say.
+
+Then give a score out of 5 and a one-line verdict.</div>
+      <button class="btn btn-lime" onclick="copyTake(this)">Copy the full prompt</button>
+      <button class="btn btn-lime" style="margin-left:8px" onclick="saveIt()">＋ Save to my library</button>
+      <div class="saved-toast" id="toast">✓ Saved to Library → Screening.</div>
+
+      <div style="border-top:1px solid #2a2a26;margin-top:20px;padding-top:18px">
+        <div style="font-size:.78rem;text-transform:uppercase;letter-spacing:.06em;color:#8a887f;font-weight:600;margin-bottom:10px">The one thing to remember</div>
+        <p style="color:#e8e6de;font-size:.95rem;margin:0"><b>AI is a mirror, not a judge.</b> Give it a specific, evidence-backed standard and it's fast and fair. Leave it vague and it guesses, and quietly picks up bias. Always check its quotes against the source before you trust it.</p>
+      </div>
+    </div>
+    <div class="card">
+      <b>What you actually learned:</b> AI is a mirror. Give it a specific, evidence-backed standard and it's fast and fair; leave it vague and it guesses. Plus the habit that keeps you safe: always check its quotes. You'll use both in the next lesson on writing job adverts.
+    </div>
+    <div class="actions"><button class="btn btn-primary" onclick="finish()">Complete lesson →</button><button class="btn btn-ghost" onclick="go(1)">Replay</button></div>
+  </section>
+
+</div>
+
+<div class="navbar">
+  <div class="navbar-in">
+    <button class="nav-btn nav-back" id="navBack" onclick="back()">← Back</button>
+    <div class="nav-dots" id="navDots"></div>
+    <button class="nav-btn nav-fwd" id="navNext" onclick="navNext()">Next →</button>
+  </div>
+</div>
+
+<script>
+  const bar=document.getElementById('bar'), stepCount=document.getElementById('stepCount');
+  const TOTAL=7;
+  let current=1;
+  // which steps are allowed to advance only after an action
+  const gated={2:()=>document.getElementById('s2next').disabled===false,
+               4:()=>document.getElementById('s4next').disabled===false,
+               6:()=>document.getElementById('s6next').disabled===false};
+  function go(n){
+    if(n<1||n>TOTAL)return;
+    document.querySelectorAll('.stage').forEach(s=>s.classList.remove('on'));
+    document.getElementById('s'+n).classList.add('on');
+    bar.style.width=Math.round(n/TOTAL*100)+'%';
+    stepCount.textContent='Step '+n+' of '+TOTAL;
+    current=n;
+    updateNav();
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
+  function back(){ if(current>1) go(current-1); }
+  function next(){
+    // if the current step is gated and not yet satisfied, don't skip
+    if(gated[current] && !gated[current]()) return;
+    if(current<TOTAL) go(current+1);
+  }
+  function buildDots(){
+    const wrap=document.getElementById('navDots');
+    wrap.innerHTML='';
+    for(let i=1;i<=TOTAL;i++){
+      const d=document.createElement('span');
+      d.className='d'; d.title='Step '+i;
+      d.onclick=()=>go(i);
+      wrap.appendChild(d);
+    }
+  }
+  function updateNav(){
+    const b=document.getElementById('navBack'), nx=document.getElementById('navNext');
+    b.style.visibility = current===1 ? 'hidden' : 'visible';
+    nx.textContent = current===TOTAL ? 'Finish' : 'Next →';
+    if(gated[current] && !gated[current]()){ nx.classList.add('nav-locked'); }
+    else { nx.classList.remove('nav-locked'); }
+    document.querySelectorAll('#navDots .d').forEach((d,idx)=>{
+      d.classList.remove('here','done');
+      if(idx+1<current) d.classList.add('done');
+      if(idx+1===current) d.classList.add('here');
+    });
+  }
+  function navNext(){ if(current===TOTAL){ finish(); } else { next(); } }
+  // predict
+  function predict(btn,isRisky){
+    document.querySelectorAll('#predict .choice').forEach(c=>c.classList.add('locked'));
+    btn.classList.add(isRisky?'correct':'wrong');
+    if(!isRisky){ document.querySelectorAll('#predict .choice')[1].classList.add('correct'); }
+    document.getElementById('predictNote').classList.add('show');
+    document.getElementById('s2next').disabled=false;
+    updateNav();
+  }
+  // builder
+  const frags={1:'Score it ONLY against the 5 listed requirements. ',2:'Ignore name, age, gender and nationality. ',3:'For each, quote the evidence or mark it missing. '};
+  let added=0;
+  function addRule(btn,n){
+    if(btn.classList.contains('added'))return;
+    btn.classList.add('added');
+    document.getElementById('slot'+n).outerHTML='<span class="frag" id="slot'+n+'">'+frags[n]+'</span>';
+    document.getElementById('why'+n).classList.add('show');
+    added++;
+    if(added===3){ document.getElementById('buildDone').classList.add('show'); document.getElementById('s4next').disabled=false; updateNav(); }
+  }
+  function toggleDeep(){ document.getElementById('deepPanel').classList.toggle('show'); }
+  // run
+  function runScreen(){
+    const btn=document.getElementById('runBtn'), timer=document.getElementById('timer');
+    btn.disabled=true; btn.style.opacity=.6; btn.textContent='Screening…';
+    timer.innerHTML='<span class="think"><span class="spinner"></span>Matching CV to your 5 requirements…</span>';
+    setTimeout(()=>{ go(6); btn.disabled=false; btn.style.opacity=1; btn.textContent='▶ Run the screen'; timer.innerHTML=''; },2400);
+  }
+  // spot the mistake
+  let caught=false;
+  function checkLine(line,isBad){
+    if(caught)return;
+    if(isBad){
+      caught=true; line.classList.add('caught');
+      document.getElementById('mistakeNote').classList.add('show');
+      document.getElementById('mistakeHint').style.display='none';
+      document.getElementById('s6next').disabled=false;
+      updateNav();
+    } else {
+      line.classList.add('flagged');
+      setTimeout(()=>line.classList.remove('flagged'),700);
+      document.getElementById('mistakeHint').textContent='Not that one, that quote is really in the CV. Look for a claim the CV never makes.';
+    }
+  }
+  function toggleRush(){ document.getElementById('rushPanel').classList.toggle('show'); }
+  function copyRush(btn){
+    navigator.clipboard.writeText(document.getElementById('rushBox').innerText).then(()=>{
+      const o=btn.textContent; btn.textContent='✓ Copied'; setTimeout(()=>btn.textContent=o,1600);
+    }).catch(()=>btn.textContent='Select above to copy');
+  }
+  function saveRush(){ document.getElementById('rushToast').classList.add('show'); }
+
+  function copyTake(btn){
+    navigator.clipboard.writeText(document.getElementById('takeaway').innerText).then(()=>{
+      const o=btn.textContent; btn.textContent='✓ Copied'; setTimeout(()=>btn.textContent=o,1600);
+    }).catch(()=>btn.textContent='Select above to copy');
+  }
+  function saveIt(){ document.getElementById('toast').classList.add('show'); }
+  function finish(){ bar.style.width='100%'; alert('Lesson complete! In the real product this marks it done on the manager dashboard, logs the time saved, and unlocks the next lesson.'); window.location.href='billable-platform.html'; }
+
+  // init
+  buildDots();
+  updateNav();
+</script>
+</body>
+</html>

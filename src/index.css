@@ -1,0 +1,48 @@
+:root {
+  --cream: #f3f1ea;
+  --paper: #fbfaf6;
+  --lime: #c6f24e;
+  --violet: #5b4bff;
+  --coral: #ff5c39;
+  --ink: #0a0a0a;
+  --muted: #6b6b66;
+  --line: #e2e0d8;
+  --line-d: #d4d2c8;
+  --good: #2fa36b;
+  --disp: "Archivo", sans-serif;
+  --body: "Space Grotesk", sans-serif;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  background: var(--cream);
+  color: var(--ink);
+  font-family: var(--body);
+  -webkit-font-smoothing: antialiased;
+  line-height: 1.5;
+}
+
+::selection {
+  background: var(--lime);
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+  border: none;
+  background: none;
+  color: inherit;
+}
+
+a {
+  color: inherit;
+}
+
+#root {
+  min-height: 100svh;
+}

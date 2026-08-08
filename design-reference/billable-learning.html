@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Billable · Learning</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --cream:#f3f1ea;--paper:#fbfaf6;--lime:#c6f24e;--violet:#5b4bff;
+    --coral:#ff5c39;--ink:#0a0a0a;--muted:#6b6b66;--line:#e2e0d8;--line-d:#d4d2c8;--good:#2fa36b;
+    --disp:"Archivo",sans-serif;--body:"Space Grotesk",sans-serif;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:var(--cream);color:var(--ink);font-family:var(--body);-webkit-font-smoothing:antialiased;line-height:1.5}
+  ::selection{background:var(--lime)}
+  button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+
+  /* ===== LOGIN GATE ===== */
+  .login-screen{position:fixed;inset:0;z-index:200;background:var(--ink);display:flex;align-items:center;justify-content:center;padding:24px}
+  .login-card{background:var(--paper);border-radius:20px;padding:44px 40px;width:100%;max-width:400px;text-align:center}
+  .login-card .brand{font-family:var(--disp);font-weight:900;font-size:1.6rem;letter-spacing:-.04em;display:inline-flex;align-items:center;gap:9px;margin-bottom:8px}
+  .login-card .brand .mk{width:26px;height:26px;background:var(--ink);border-radius:6px;position:relative}
+  .login-card .brand .mk::after{content:"";position:absolute;inset:6px;background:var(--lime);border-radius:2px}
+  .login-card p.sub{color:var(--muted);font-size:.95rem;margin-bottom:26px}
+  .login-card label{display:block;text-align:left;font-size:.82rem;font-weight:600;margin-bottom:6px;margin-top:16px}
+  .login-card input{width:100%;padding:13px 15px;border:1.5px solid var(--line-d);border-radius:10px;font-family:var(--body);font-size:.95rem;background:var(--cream)}
+  .login-card input:focus{outline:none;border-color:var(--violet)}
+  .login-card .btn-login{width:100%;background:var(--ink);color:var(--cream);padding:14px;border-radius:10px;font-weight:600;font-size:1rem;margin-top:24px;transition:background .12s}
+  .login-card .btn-login:hover{background:var(--violet)}
+  .login-card .demo-note{font-size:.8rem;color:var(--muted);margin-top:18px;background:var(--cream);border-radius:8px;padding:10px 12px}
+  .login-card .back{display:inline-block;margin-top:16px;font-size:.85rem;color:var(--muted);text-decoration:underline;text-underline-offset:2px}
+
+  .app{display:none}
+  .app.in{display:block}
+
+  /* ===== TOP BAR ===== */
+  .topbar{position:sticky;top:0;z-index:40;background:var(--paper);border-bottom:1.5px solid var(--ink)}
+  .topbar-in{max-width:1180px;margin:0 auto;padding:0 24px;height:66px;display:flex;align-items:center;justify-content:space-between;gap:20px}
+  .brand{font-family:var(--disp);font-weight:900;font-size:1.25rem;letter-spacing:-.04em;display:flex;align-items:center;gap:8px}
+  .brand .mk{width:22px;height:22px;background:var(--ink);border-radius:5px;position:relative}
+  .brand .mk::after{content:"";position:absolute;inset:5px;background:var(--lime);border-radius:2px}
+  .top-nav{display:flex;gap:6px;align-items:center}
+  .top-nav a{font-size:.92rem;font-weight:500;padding:8px 14px;border-radius:8px;color:var(--ink)}
+  .top-nav a:hover{background:var(--cream)}
+  .top-nav a.active{background:var(--ink);color:var(--cream)}
+  .top-right{display:flex;align-items:center;gap:14px}
+  .streak{font-size:.82rem;font-weight:600;background:var(--lime);padding:6px 12px;border-radius:100px;display:flex;align-items:center;gap:6px}
+  .avatar{width:34px;height:34px;border-radius:50%;background:var(--violet);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:.85rem}
+  @media(max-width:720px){.top-nav a{display:none}.streak{display:none}}
+
+  .main{max-width:1180px;margin:0 auto;padding:34px 24px 80px}
+
+  /* hero strip */
+  .welcome{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;margin-bottom:32px;flex-wrap:wrap}
+  .welcome h1{font-family:var(--disp);font-weight:800;font-size:2rem;letter-spacing:-.03em}
+  .welcome p{color:var(--muted);margin-top:5px}
+  .progress-pill{background:var(--paper);border:1.5px solid var(--ink);border-radius:14px;padding:16px 22px;display:flex;gap:26px}
+  .progress-pill .pv{font-family:var(--disp);font-weight:900;font-size:1.8rem;line-height:1}
+  .progress-pill .pl{font-size:.76rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-top:4px;font-weight:600}
+
+  /* section headers */
+  .sec-head{display:flex;align-items:center;justify-content:space-between;margin:36px 0 16px}
+  .sec-head h2{font-family:var(--disp);font-weight:800;font-size:1.3rem;letter-spacing:-.02em;display:flex;align-items:center;gap:10px}
+  .sec-head .tagn{font-size:.72rem;font-weight:700;padding:3px 9px;border-radius:100px;background:var(--lime)}
+  .sec-head .see-all{font-size:.85rem;color:var(--violet);font-weight:600}
+
+  /* continue banner (big) */
+  .continue{background:var(--ink);color:var(--cream);border-radius:18px;padding:28px;display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap}
+  .continue .c-tag{font-size:.74rem;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--lime);margin-bottom:10px}
+  .continue h3{font-family:var(--disp);font-weight:700;font-size:1.5rem;letter-spacing:-.02em;margin-bottom:8px}
+  .continue p{color:#b8b6ae;font-size:.94rem;max-width:46ch;margin-bottom:16px}
+  .continue .cbar{height:7px;background:rgba(255,255,255,.12);border-radius:5px;overflow:hidden;max-width:360px}
+  .continue .cbar i{display:block;height:100%;width:40%;background:var(--lime);border-radius:5px}
+  .continue .cprog{font-size:.78rem;color:#8a887f;margin-top:8px}
+  .btn-lime{background:var(--lime);color:var(--ink);padding:13px 24px;border-radius:10px;font-weight:600;font-size:.95rem;transition:transform .1s;white-space:nowrap}
+  .btn-lime:hover{transform:translateY(-2px)}
+
+  /* lesson grid */
+  .lgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  @media(max-width:900px){.lgrid{grid-template-columns:1fr 1fr}}
+  @media(max-width:600px){.lgrid{grid-template-columns:1fr}}
+  .lcard{background:var(--paper);border:1.5px solid var(--ink);border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:12px;transition:transform .12s;position:relative;min-height:180px}
+  .lcard:hover{transform:translateY(-3px)}
+  .lcard .lc-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+  .lcard .cat{display:inline-flex;align-items:center;gap:7px;font-size:.72rem;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+  .lcard .cat .dot{width:8px;height:8px;border-radius:50%}
+  .dot-source{background:var(--violet)}.dot-screen{background:var(--good)}.dot-schedule{background:var(--coral)}
+  .dot-outreach{background:#d99a2b}.dot-admin{background:#8a7a5c}.dot-write{background:#3a7abd}.dot-found{background:#b14fd9}
+  .lcard h4{font-family:var(--disp);font-weight:700;font-size:1.1rem;letter-spacing:-.01em;line-height:1.2}
+  .lcard p{font-size:.85rem;color:var(--muted);line-height:1.45;flex-grow:1}
+  .lcard .lc-foot{display:flex;justify-content:space-between;align-items:center;margin-top:auto}
+  .lcard .meta{font-size:.78rem;color:var(--muted);font-weight:500}
+  .status{font-size:.72rem;font-weight:700;padding:5px 11px;border-radius:100px;white-space:nowrap}
+  .status.done{background:var(--lime)}
+  .status.go{background:var(--ink);color:var(--cream)}
+  .status.new{background:var(--violet);color:#fff}
+  .status.soon{background:transparent;border:1.5px solid var(--line-d);color:var(--muted)}
+  .lcard.locked{opacity:.72}
+  .lcard.locked:hover{transform:none}
+  .lcard .lock-ic{font-size:.8rem}
+
+  /* library filter chips */
+  .chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+  .chip{padding:8px 15px;border-radius:100px;font-size:.85rem;font-weight:600;border:1.5px solid var(--ink);background:transparent}
+  .chip.on{background:var(--ink);color:var(--cream)}
+
+  /* ===== TUTOR CHAT ===== */
+  .tutor-fab{position:fixed;bottom:24px;right:24px;z-index:60;background:var(--violet);color:#fff;border-radius:100px;padding:14px 22px;font-weight:600;font-size:.95rem;display:flex;align-items:center;gap:9px;box-shadow:0 8px 30px rgba(91,75,255,.35);transition:transform .12s}
+  .tutor-fab:hover{transform:translateY(-2px)}
+  .tutor-fab .pulse{width:9px;height:9px;background:var(--lime);border-radius:50%}
+  .tutor-panel{position:fixed;bottom:24px;right:24px;z-index:70;width:380px;max-width:calc(100vw - 32px);height:540px;max-height:calc(100vh - 48px);background:var(--paper);border:1.5px solid var(--ink);border-radius:18px;display:none;flex-direction:column;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+  .tutor-panel.open{display:flex}
+  .tutor-head{background:var(--ink);color:var(--cream);padding:16px 18px;display:flex;justify-content:space-between;align-items:center}
+  .tutor-head .th-l{display:flex;align-items:center;gap:10px}
+  .tutor-head .th-ic{width:32px;height:32px;background:var(--violet);border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:1rem}
+  .tutor-head h4{font-family:var(--disp);font-weight:700;font-size:1rem}
+  .tutor-head .th-sub{font-size:.74rem;color:#8a887f}
+  .tutor-close{color:#8a887f;font-size:1.4rem;line-height:1}
+  .tutor-body{flex-grow:1;overflow-y:auto;padding:18px;display:flex;flex-direction:column;gap:14px;background:var(--cream)}
+  .msg{max-width:85%;padding:12px 15px;border-radius:14px;font-size:.9rem;line-height:1.5}
+  .msg.bot{background:var(--paper);border:1.5px solid var(--line);align-self:flex-start;border-bottom-left-radius:4px}
+  .msg.user{background:var(--violet);color:#fff;align-self:flex-end;border-bottom-right-radius:4px}
+  .quick-qs{display:flex;flex-direction:column;gap:8px;padding:0 18px 12px;background:var(--cream)}
+  .quick-q{text-align:left;font-size:.84rem;font-weight:500;background:var(--paper);border:1.5px solid var(--line-d);border-radius:10px;padding:10px 13px;transition:background .12s}
+  .quick-q:hover{background:var(--paper);border-color:var(--violet)}
+  .tutor-input{padding:14px 16px;border-top:1.5px solid var(--line);display:flex;gap:10px;background:var(--paper)}
+  .tutor-input input{flex-grow:1;border:1.5px solid var(--line-d);border-radius:10px;padding:11px 14px;font-family:var(--body);font-size:.9rem;background:var(--cream)}
+  .tutor-input input:focus{outline:none;border-color:var(--violet)}
+  .tutor-input button{background:var(--ink);color:var(--cream);border-radius:10px;padding:0 16px;font-weight:600}
+  .tutor-note{font-size:.72rem;color:var(--muted);text-align:center;padding:8px;background:var(--paper)}
+  @media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important}}
+</style>
+</head>
+<body>
+
+<!-- ===== LOGIN ===== -->
+<div class="login-screen" id="loginScreen">
+  <div class="login-card">
+    <div class="brand"><span class="mk"></span>Billable</div>
+    <p class="sub">Sign in to your learning</p>
+    <label>Work email</label>
+    <input type="email" id="email" placeholder="you@youragency.co.uk" value="jordan@apexrecruitment.co.uk">
+    <label>Password</label>
+    <input type="password" id="pw" placeholder="••••••••" value="demodemo">
+    <button class="btn-login" onclick="doLogin()">Sign in</button>
+    <div class="demo-note">Demo mode: just click Sign in to explore the learning platform.</div>
+    <a href="billable-platform.html" class="back">← Back to manager dashboard</a>
+  </div>
+</div>
+
+<!-- ===== APP ===== -->
+<div class="app" id="app">
+  <div class="topbar">
+    <div class="topbar-in">
+      <div class="brand"><span class="mk"></span>Billable</div>
+      <nav class="top-nav">
+        <a href="#" class="active">My Learning</a>
+        <a href="#library" onclick="scrollTo2('libSec');return false;">Library</a>
+        <a href="billable-platform.html">Manager view</a>
+      </nav>
+      <div class="top-right">
+        <span class="streak">🔥 4-day streak</span>
+        <div class="avatar">JA</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="main">
+    <div class="welcome">
+      <div>
+        <h1>Welcome back, Jordan</h1>
+        <p>You're building real AI skills for your desk. Keep the streak going.</p>
+      </div>
+      <div class="progress-pill">
+        <div><div class="pv">3</div><div class="pl">Completed</div></div>
+        <div><div class="pv">2</div><div class="pl">In progress</div></div>
+        <div><div class="pv">7.5h</div><div class="pl">Time saved</div></div>
+      </div>
+    </div>
+
+    <!-- CONTINUE -->
+    <div class="continue">
+      <div>
+        <div class="c-tag">Continue where you left off</div>
+        <h3>Screen a stack of CVs against a spec</h3>
+        <p>You're partway through. Finish the last two steps and you'll have the safe screening workflow saved to your library.</p>
+        <div class="cbar"><i></i></div>
+        <div class="cprog">Step 3 of 7 · about 3 min left</div>
+      </div>
+      <a href="billable-lesson.html" class="btn-lime">Resume lesson →</a>
+    </div>
+
+    <!-- NEW THIS WEEK -->
+    <div class="sec-head">
+      <h2>New this week <span class="tagn">Just added</span></h2>
+      <span class="see-all">We add new lessons every week</span>
+    </div>
+    <div class="lgrid">
+      <div class="lcard">
+        <div class="lc-top"><span class="cat"><span class="dot dot-source"></span>Sourcing</span><span class="status new">New</span></div>
+        <h4>Find who's hiring before your competitors</h4>
+        <p>Use AI to scan job boards and build a target list each morning in minutes, not hours.</p>
+        <div class="lc-foot"><span class="meta">~12 min · saves 5 hrs/wk</span></div>
+      </div>
+      <div class="lcard">
+        <div class="lc-top"><span class="cat"><span class="dot dot-source"></span>Sourcing</span><span class="status new">New</span></div>
+        <h4>Boolean strings without the headache</h4>
+        <p>Turn a plain-English brief into a precise Boolean search in seconds. Keeps the reusable prompt.</p>
+        <div class="lc-foot"><span class="meta">~10 min · saves 15 min/search</span></div>
+      </div>
+      <div class="lcard">
+        <div class="lc-top"><span class="cat"><span class="dot dot-schedule"></span>Scheduling</span><span class="status new">New</span></div>
+        <h4>Kill the interview scheduling back-and-forth</h4>
+        <p>Draft scheduling messages that cut the endless email chain. 67% of recruiters lose up to 2 hrs per interview to this.</p>
+        <div class="lc-foot"><span class="meta">~9 min · saves 7 hrs/wk</span></div>
+      </div>
+    </div>
+
+    <!-- YOUR PATH -->
+    <div class="sec-head"><h2>Your learning path</h2><span class="see-all">Assigned by Sarah</span></div>
+    <div class="lgrid">
+      <div class="lcard">
+        <div class="lc-top"><span class="cat"><span class="dot dot-screen"></span>Screening</span><span class="status go">Resume</span></div>
+        <h4>Screen CVs against a spec</h4>
+        <p>The safe, bias-checked method. Ends in a workflow you run on live roles.</p>
+        <div class="lc-foot"><span class="meta">In progress</span><a href="billable-lesson.html" class="status go" style="text-decoration:none">Open →</a></div>
+      </div>
+      <div class="lcard locked">
+        <div class="lc-top"><span class="cat"><span class="dot dot-outreach"></span>Outreach</span><span class="status soon">🔒 Soon</span></div>
+        <h4>Outreach that doesn't read like a template</h4>
+        <p>Personalised candidate messages at scale that actually get replies.</p>
+        <div class="lc-foot"><span class="meta">~12 min · saves 25 min/campaign</span></div>
+      </div>
+      <div class="lcard locked">
+        <div class="lc-top"><span class="cat"><span class="dot dot-write"></span>Writing</span><span class="status soon">🔒 Soon</span></div>
+        <h4>Job brief to compliant advert</h4>
+        <p>Drop in a brief, get a tone-matched, compliant advert ready to post.</p>
+        <div class="lc-foot"><span class="meta">~10 min · saves 20 min/advert</span></div>
+      </div>
+    </div>
+
+    <!-- LIBRARY -->
+    <div class="sec-head" id="libSec"><h2>Full library</h2><span class="see-all">Browse every lesson</span></div>
+    <div class="chips">
+      <button class="chip on">All</button>
+      <button class="chip">Sourcing</button>
+      <button class="chip">Screening</button>
+      <button class="chip">Scheduling</button>
+      <button class="chip">Outreach</button>
+      <button class="chip">Admin</button>
+      <button class="chip">Writing</button>
+      <button class="chip">Foundations</button>
+    </div>
+    <div class="lgrid">
+      <div class="lcard">
+        <div class="lc-top"><span class="cat"><span class="dot dot-found"></span>Foundations</span><span class="status done">✓ Done</span></div>
+        <h4>How AI actually thinks (and why it matters)</h4>
+        <p>The one idea that makes every prompt better: give it a standard, don't let it guess.</p>
+        <div class="lc-foot"><span class="meta">Completed</span></div>
+      </div>
+      <div class="lcard">
+        <div class="lc-top"><span class="cat"><span class="dot dot-found"></span>Foundations</span><span class="status done">✓ Done</span></div>
+        <h4>Which AI tool for which job</h4>
+        <p>Claude, ChatGPT, Gemini, Copilot. What each is best at for recruitment work.</p>
+        <div class="lc-foot"><span class="meta">Completed</span></div>
+      </div>
+      <div class="lcard">
+        <div class="lc-top"><span class="cat"><span class="dot dot-screen"></span>Screening</span><span class="status go">Resume</span></div>
+        <h4>Screen CVs against a spec</h4>
+        <p>Safe, bias-checked shortlisting with evidence for every score.</p>
+        <div class="lc-foot"><span class="meta">In progress</span><a href="billable-lesson.html" class="status go" style="text-decoration:none">Open →</a></div>
+      </div>
+      <div class="lcard locked">
+        <div class="lc-top"><span class="cat"><span class="dot dot-source"></span>Sourcing</span><span class="status soon">🔒 Soon</span></div>
+        <h4>Build a target list every morning</h4>
+        <p>Find companies actively hiring, fast, using AI to scan and shortlist.</p>
+        <div class="lc-foot"><span class="meta">~12 min</span></div>
+      </div>
+      <div class="lcard locked">
+        <div class="lc-top"><span class="cat"><span class="dot dot-admin"></span>Admin</span><span class="status soon">🔒 Soon</span></div>
+        <h4>Turn call notes into clean ATS records</h4>
+        <p>Stop retyping. Summarise calls into structured notes in one pass.</p>
+        <div class="lc-foot"><span class="meta">~8 min</span></div>
+      </div>
+      <div class="lcard locked">
+        <div class="lc-top"><span class="cat"><span class="dot dot-write"></span>Writing</span><span class="status soon">🔒 Soon</span></div>
+        <h4>Interview notes to client submission</h4>
+        <p>Rough notes become a polished, client-ready write-up in seconds.</p>
+        <div class="lc-foot"><span class="meta">~10 min</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== TUTOR ===== -->
+<button class="tutor-fab" id="tutorFab" onclick="toggleTutor()"><span class="pulse"></span>Ask your AI tutor</button>
+<div class="tutor-panel" id="tutorPanel">
+  <div class="tutor-head">
+    <div class="th-l">
+      <div class="th-ic">✦</div>
+      <div><h4>Your AI Tutor</h4><div class="th-sub">Stuck on anything? Ask.</div></div>
+    </div>
+    <button class="tutor-close" onclick="toggleTutor()">×</button>
+  </div>
+  <div class="tutor-body" id="tutorBody">
+    <div class="msg bot">Hi Jordan 👋 I'm your tutor. If any lesson didn't click, ask me to break it down in plain English. What are you working on?</div>
+  </div>
+  <div class="quick-qs" id="quickQs">
+    <button class="quick-q" onclick="askQuick(this)">What does &quot;bias-checked&quot; screening actually mean?</button>
+    <button class="quick-q" onclick="askQuick(this)">Why is a specific prompt better than a vague one?</button>
+    <button class="quick-q" onclick="askQuick(this)">How do I spot when AI makes something up?</button>
+  </div>
+  <div class="tutor-input">
+    <input type="text" id="tutorInput" placeholder="Ask anything..." onkeydown="if(event.key==='Enter')sendTutor()">
+    <button onclick="sendTutor()">Send</button>
+  </div>
+  <div class="tutor-note">Demo: sample answers shown. The live tutor connects to Claude.</div>
+</div>
+
+<script>
+  function doLogin(){
+    document.getElementById('loginScreen').style.display='none';
+    document.getElementById('app').classList.add('in');
+  }
+  function scrollTo2(id){ document.getElementById(id).scrollIntoView({behavior:'smooth'}); }
+  // tutor
+  function toggleTutor(){
+    const p=document.getElementById('tutorPanel'), f=document.getElementById('tutorFab');
+    const open=p.classList.toggle('open');
+    f.style.display=open?'none':'flex';
+  }
+  const answers={
+    'bias':"Good question. \"Bias-checked\" means the screening method is built so the AI judges a candidate ONLY on the job's real requirements, never on their name, age, gender or background. You do it by telling the AI exactly what to score against, and telling it to ignore personal details. That keeps shortlisting fair and legally defensible.",
+    'specific':"Because AI fills any gap you leave. Ask \"is this candidate good?\" and it invents its own standard, which can be biased. Give it 5 specific requirements and it can only judge on those. Vague = it guesses. Specific = you're in control.",
+    'made':"Force it to quote evidence. If you tell the AI \"quote the exact line from the CV or mark it missing\", it can't invent a qualification, because it can't quote something that isn't there. Any made-up claim then stands out, so you catch it before trusting the result.",
+    'default':"Great question. In the full version I'll break this down step by step using Claude, tailored to your exact lesson. For now, try one of the quick questions above, or revisit the lesson's \"why it works\" section, that usually clears it up."
+  };
+  function botReply(text){
+    let key='default';
+    const t=text.toLowerCase();
+    if(t.includes('bias'))key='bias';
+    else if(t.includes('specific')||t.includes('vague'))key='specific';
+    else if(t.includes('made')||t.includes('spot')||t.includes('hallucinat')||t.includes('up'))key='made';
+    const body=document.getElementById('tutorBody');
+    const m=document.createElement('div'); m.className='msg bot'; m.textContent=answers[key];
+    setTimeout(()=>{ body.appendChild(m); body.scrollTop=body.scrollHeight; },400);
+  }
+  function pushUser(text){
+    const body=document.getElementById('tutorBody');
+    const m=document.createElement('div'); m.className='msg user'; m.textContent=text;
+    body.appendChild(m); body.scrollTop=body.scrollHeight;
+    document.getElementById('quickQs').style.display='none';
+  }
+  function askQuick(btn){ const t=btn.textContent; pushUser(t); botReply(t); }
+  function sendTutor(){
+    const inp=document.getElementById('tutorInput'); const t=inp.value.trim();
+    if(!t)return; pushUser(t); inp.value=''; botReply(t);
+  }
+  // library chips (visual)
+  document.querySelectorAll('.chip').forEach(c=>c.addEventListener('click',()=>{
+    document.querySelectorAll('.chip').forEach(x=>x.classList.remove('on')); c.classList.add('on');
+  }));
+</script>
+</body>
+</html>

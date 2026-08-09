@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext.jsx'
 import {
   fetchTeamWithProgress,
@@ -8,7 +8,14 @@ import {
   fetchPublishedLessons,
   assignLessonToTeam,
   fetchMyAssignments,
+  fetchAgency,
+  startCheckout,
 } from '../lib/data.js'
+
+const PLAN_PRICES = {
+  desk: { label: 'Desk', priceId: 'price_1U2fKE6nBzbH0n4wrRWPvVBg' },
+  agency: { label: 'Agency', priceId: 'price_1U2fL76nBzbH0n4weMOOHTFt' },
+}
 import { BUILT_LESSON_IDS } from './LessonRouter.jsx'
 import './Dashboard.css'
 
@@ -21,10 +28,20 @@ function initialsFromName(name, email) {
 export default function Dashboard() {
   const { user, profile, signOut } = useAuth()
   const navigate = useNavigate()
+  const [searchParams, setSearchParams] = useSearchParams()
   const [view, setView] = useState('dashboard')
 
   const isOwner = profile?.role === 'owner'
   const agencyId = profile?.agency_id
+
+  const [agency, setAgency] = useState(null)
+  const [checkoutBusy, setCheckoutBusy] = useState(null)
+  const checkoutStatus = searchParams.get('checkout')
+
+  useEffect(() => {
+    if (checkoutStatus) setView('billing')
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   const [team, setTeam] = useState([])
   const [teamLoading, setTeamLoading] = useState(true)
@@ -49,6 +66,11 @@ export default function Dashboard() {
       .catch((e) => console.error(e))
       .finally(() => setTeamLoading(false))
   }, [agencyId, view])
+
+  useEffect(() => {
+    if (!agencyId) return
+    fetchAgency(agencyId).then(setAgency).catch((e) => console.error(e))
+  }, [agencyId, view, checkoutStatus])
 
   useEffect(() => {
     if (!agencyId || !isOwner) return
@@ -86,6 +108,17 @@ export default function Dashboard() {
       alert(err.message)
     } finally {
       setInviteBusy(false)
+    }
+  }
+
+  async function handleUpgrade(planKey) {
+    setCheckoutBusy(planKey)
+    try {
+      const url = await startCheckout(PLAN_PRICES[planKey].priceId)
+      window.location.href = url
+    } catch (err) {
+      alert(err.message)
+      setCheckoutBusy(null)
     }
   }
 
@@ -139,6 +172,14 @@ export default function Dashboard() {
           >
             Content Library
           </button>
+          {isOwner && (
+            <button
+              className={`nav-item ${view === 'billing' ? 'active' : ''}`}
+              onClick={() => setView('billing')}
+            >
+              Billing
+            </button>
+          )}
 
           <div className="nav-lbl">Employee</div>
           <button
@@ -410,6 +451,71 @@ export default function Dashboard() {
                   </div>
                 ))}
               </div>
+            </section>
+          )}
+
+          {view === 'billing' && isOwner && (
+            <section>
+              <div className="page-head">
+                <div>
+                  <h1>Billing</h1>
+                  <p>Manage your agency's subscription.</p>
+                </div>
+              </div>
+
+              {checkoutStatus === 'success' && (
+                <div className="hint">
+                  ✦ <span>Payment received — thank you! It can take a few seconds for your plan to update below.</span>
+                </div>
+              )}
+              {checkoutStatus === 'cancelled' && (
+                <div className="hint" style={{ background: 'var(--cream)' }}>
+                  <span>Checkout was cancelled — no charge was made.</span>
+                </div>
+              )}
+
+              {agency?.plan && agency?.subscription_status === 'active' ? (
+                <div className="dash-card" style={{ maxWidth: 460 }}>
+                  <div className="lbl">Current plan</div>
+                  <div className="val" style={{ textTransform: 'capitalize' }}>
+                    {agency.plan} · {agency.seats} seats
+                  </div>
+                  <p style={{ color: 'var(--muted)', fontSize: '.85rem', marginTop: 8 }}>
+                    Status: {agency.subscription_status}
+                  </p>
+                </div>
+              ) : (
+                <div className="assign-grid">
+                  <div className="task-card">
+                    <h4>Desk — £39/seat/mo</h4>
+                    <p>For a single desk getting started. Min 5 seats.</p>
+                    <div className="foot">
+                      <span className="meta" />
+                      <button
+                        className="mini-btn go"
+                        disabled={checkoutBusy !== null}
+                        onClick={() => handleUpgrade('desk')}
+                      >
+                        {checkoutBusy === 'desk' ? 'Redirecting…' : 'Subscribe →'}
+                      </button>
+                    </div>
+                  </div>
+                  <div className="task-card">
+                    <h4>Agency — £59/seat/mo</h4>
+                    <p>For the whole floor. Where most agencies land.</p>
+                    <div className="foot">
+                      <span className="meta" />
+                      <button
+                        className="mini-btn go"
+                        disabled={checkoutBusy !== null}
+                        onClick={() => handleUpgrade('agency')}
+                      >
+                        {checkoutBusy === 'agency' ? 'Redirecting…' : 'Subscribe →'}
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              )}
             </section>
           )}
         </main>

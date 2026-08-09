@@ -1,5 +1,27 @@
 import { supabase } from './supabaseClient.js'
 
+export async function fetchAgency(agencyId) {
+  const { data, error } = await supabase.from('agencies').select('*').eq('id', agencyId).single()
+  if (error) throw error
+  return data
+}
+
+export async function startCheckout(priceId) {
+  const {
+    data: { session },
+  } = await supabase.auth.getSession()
+  if (!session) throw new Error('Not signed in')
+
+  const res = await fetch('/api/create-checkout-session', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${session.access_token}` },
+    body: JSON.stringify({ priceId }),
+  })
+  const data = await res.json()
+  if (!res.ok) throw new Error(data.error || 'Could not start checkout')
+  return data.url
+}
+
 export async function fetchTeamWithProgress(agencyId) {
   const { data: members, error: mErr } = await supabase
     .from('profiles')

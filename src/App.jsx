@@ -9,6 +9,7 @@ import Learning from './pages/Learning.jsx'
 import LessonRouter from './pages/LessonRouter.jsx'
 import ProtectedRoute from './components/ProtectedRoute.jsx'
 import RequireAgency from './components/RequireAgency.jsx'
+import RequireSubscription from './components/RequireSubscription.jsx'
 
 function App() {
   return (
@@ -47,7 +48,9 @@ function App() {
         element={
           <ProtectedRoute>
             <RequireAgency>
-              <Learning />
+              <RequireSubscription>
+                <Learning />
+              </RequireSubscription>
             </RequireAgency>
           </ProtectedRoute>
         }
@@ -57,7 +60,9 @@ function App() {
         element={
           <ProtectedRoute>
             <RequireAgency>
-              <LessonRouter />
+              <RequireSubscription>
+                <LessonRouter />
+              </RequireSubscription>
             </RequireAgency>
           </ProtectedRoute>
         }

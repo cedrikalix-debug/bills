@@ -6,15 +6,24 @@ const AuthContext = createContext(undefined)
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null)
   const [profile, setProfile] = useState(null)
+  const [agency, setAgency] = useState(null)
   const [loading, setLoading] = useState(true)
 
   const loadProfile = useCallback(async (userId) => {
     if (!userId) {
       setProfile(null)
+      setAgency(null)
       return
     }
     const { data } = await supabase.from('profiles').select('*').eq('id', userId).single()
     setProfile(data ?? null)
+
+    if (data?.agency_id) {
+      const { data: agencyData } = await supabase.from('agencies').select('*').eq('id', data.agency_id).single()
+      setAgency(agencyData ?? null)
+    } else {
+      setAgency(null)
+    }
   }, [])
 
   useEffect(() => {
@@ -44,7 +53,9 @@ export function AuthProvider({ children }) {
 
   const signOut = () => supabase.auth.signOut()
 
-  const value = { user, profile, loading, signUp, signIn, signOut, refreshProfile }
+  const isSubscribed = agency?.subscription_status === 'active'
+
+  const value = { user, profile, agency, isSubscribed, loading, signUp, signIn, signOut, refreshProfile }
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }

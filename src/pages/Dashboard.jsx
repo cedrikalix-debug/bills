@@ -8,7 +8,6 @@ import {
   fetchPublishedLessons,
   assignLessonToTeam,
   fetchMyAssignments,
-  fetchAgency,
   startCheckout,
 } from '../lib/data.js'
 
@@ -26,7 +25,7 @@ function initialsFromName(name, email) {
 }
 
 export default function Dashboard() {
-  const { user, profile, signOut } = useAuth()
+  const { user, profile, agency, isSubscribed, signOut, refreshProfile } = useAuth()
   const navigate = useNavigate()
   const [searchParams, setSearchParams] = useSearchParams()
   const [view, setView] = useState('dashboard')
@@ -34,12 +33,14 @@ export default function Dashboard() {
   const isOwner = profile?.role === 'owner'
   const agencyId = profile?.agency_id
 
-  const [agency, setAgency] = useState(null)
   const [checkoutBusy, setCheckoutBusy] = useState(null)
   const checkoutStatus = searchParams.get('checkout')
 
   useEffect(() => {
-    if (checkoutStatus) setView('billing')
+    if (checkoutStatus) {
+      setView('billing')
+      refreshProfile()
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
@@ -66,11 +67,6 @@ export default function Dashboard() {
       .catch((e) => console.error(e))
       .finally(() => setTeamLoading(false))
   }, [agencyId, view])
-
-  useEffect(() => {
-    if (!agencyId) return
-    fetchAgency(agencyId).then(setAgency).catch((e) => console.error(e))
-  }, [agencyId, view, checkoutStatus])
 
   useEffect(() => {
     if (!agencyId || !isOwner) return
@@ -206,6 +202,28 @@ export default function Dashboard() {
         </aside>
 
         <main className="main">
+          {view !== 'billing' && !isSubscribed && (
+            <div className="hint" style={{ background: 'var(--lime)' }}>
+              ✦{' '}
+              <span>
+                {isOwner ? (
+                  <>
+                    Your agency isn't subscribed yet — inviting teammates and assigning training are locked
+                    until you do.{' '}
+                    <button
+                      onClick={() => setView('billing')}
+                      style={{ textDecoration: 'underline', fontWeight: 700 }}
+                    >
+                      Subscribe now →
+                    </button>
+                  </>
+                ) : (
+                  "Your agency hasn't subscribed yet — ask your manager to set up billing before training is unlocked."
+                )}
+              </span>
+            </div>
+          )}
+
           {view === 'dashboard' && (
             <section>
               <div className="page-head">
@@ -291,7 +309,17 @@ export default function Dashboard() {
                   <div className="panel-head">
                     <h3>Invite your team</h3>
                   </div>
-                  {isOwner ? (
+                  {isOwner && !isSubscribed ? (
+                    <div style={{ padding: 22, color: 'var(--muted)', fontSize: '.9rem' }}>
+                      Subscribe to invite teammates.{' '}
+                      <button
+                        onClick={() => setView('billing')}
+                        style={{ textDecoration: 'underline', fontWeight: 700, color: 'var(--violet)' }}
+                      >
+                        Go to Billing →
+                      </button>
+                    </div>
+                  ) : isOwner ? (
                     <div style={{ padding: 22 }}>
                       <form onSubmit={handleInvite} style={{ display: 'flex', gap: 8, marginBottom: 16 }}>
                         <input
@@ -428,9 +456,13 @@ export default function Dashboard() {
                     <p>{lesson.description}</p>
                     <div className="cardfoot">
                       <span className="save">{lesson.time_saved_label}</span>
-                      {isOwner ? (
+                      {isOwner && isSubscribed ? (
                         <button className="assign-b" disabled={assignBusy} onClick={() => handleAssign(lesson.id)}>
                           Assign to team →
+                        </button>
+                      ) : isOwner ? (
+                        <button className="assign-b" onClick={() => setView('billing')}>
+                          Subscribe to assign →
                         </button>
                       ) : (
                         <span className="save" style={{ color: 'var(--muted)' }}>

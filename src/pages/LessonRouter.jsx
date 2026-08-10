@@ -1,10 +1,16 @@
 import { useParams, Link } from 'react-router-dom'
 import CvScreeningLesson from './Lesson.jsx'
 import BooleanLesson from './BooleanLesson.jsx'
+import JobAdvertLesson from './JobAdvertLesson.jsx'
+import OutreachLesson from './OutreachLesson.jsx'
+import SubmissionLesson from './SubmissionLesson.jsx'
 
 const LESSONS = {
   'cv-screening': CvScreeningLesson,
   'boolean-search': BooleanLesson,
+  'job-advert': JobAdvertLesson,
+  'outreach-sequence': OutreachLesson,
+  'notes-submission': SubmissionLesson,
 }
 
 export default function LessonRouter() {

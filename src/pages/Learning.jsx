@@ -72,14 +72,6 @@ const FULL_LIBRARY = [
     meta: '~8 min',
     locked: true,
   },
-  {
-    category: 'Writing',
-    dot: 'dot-write',
-    title: 'Interview notes to client submission',
-    body: 'Rough notes become a polished, client-ready write-up in seconds.',
-    meta: '~10 min',
-    locked: true,
-  },
 ]
 
 const CHIPS = ['All', 'Sourcing', 'Screening', 'Scheduling', 'Outreach', 'Admin', 'Writing', 'Foundations']

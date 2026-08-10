@@ -472,16 +472,6 @@ export default function Dashboard() {
                     </div>
                   </div>
                 ))}
-
-                {['5-touch outreach sequence', 'Notes → client submission'].map((title) => (
-                  <div className="lib-card" style={{ opacity: 0.6 }} key={title}>
-                    <span className="kind">
-                      <span className="dot prompt"></span>Coming soon
-                    </span>
-                    <h4>{title}</h4>
-                    <p>Not built yet — this is a placeholder for what's next in the library.</p>
-                  </div>
-                ))}
               </div>
             </section>
           )}

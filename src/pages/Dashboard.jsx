@@ -13,8 +13,8 @@ import {
 } from '../lib/data.js'
 
 const PLAN_PRICES = {
-  desk: { label: 'Desk', priceId: 'price_1U2fKE6nBzbH0n4wrRWPvVBg' },
-  agency: { label: 'Agency', priceId: 'price_1U2fL76nBzbH0n4weMOOHTFt' },
+  desk: { label: 'Desk', priceId: 'price_1U30EI6nBzbH0n4wCMnr5zXm' },
+  agency: { label: 'Agency', priceId: 'price_1U30Eb6nBzbH0n4wgJEFUJvp' },
 }
 import { BUILT_LESSON_IDS } from './LessonRouter.jsx'
 import './Dashboard.css'

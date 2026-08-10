@@ -2,8 +2,8 @@ import Stripe from 'stripe'
 import { createClient } from '@supabase/supabase-js'
 
 const PRICE_TO_PLAN = {
-  'price_1U2fKE6nBzbH0n4wrRWPvVBg': 'desk',
-  'price_1U2fL76nBzbH0n4weMOOHTFt': 'agency',
+  'price_1U30EI6nBzbH0n4wCMnr5zXm': 'desk',
+  'price_1U30Eb6nBzbH0n4wgJEFUJvp': 'agency',
 }
 
 export default async function handler(req, res) {

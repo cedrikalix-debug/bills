@@ -1,8 +1,6 @@
 import Stripe from 'stripe'
 import { createClient } from '@supabase/supabase-js'
 
-const stripe = new Stripe(process.env.STRIPE_SECRET_KEY)
-
 export const config = { api: { bodyParser: false } }
 
 function buffer(readable) {
@@ -14,10 +12,22 @@ function buffer(readable) {
   })
 }
 
-const supabaseAdmin = createClient(process.env.VITE_SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY)
-
 export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).end()
+
+  const missing = [
+    'STRIPE_SECRET_KEY',
+    'STRIPE_WEBHOOK_SECRET',
+    'VITE_SUPABASE_URL',
+    'SUPABASE_SERVICE_ROLE_KEY',
+  ].filter((k) => !process.env[k])
+  if (missing.length) {
+    console.error('Missing server env vars:', missing.join(', '))
+    return res.status(500).send(`Missing server env vars: ${missing.join(', ')}`)
+  }
+
+  const stripe = new Stripe(process.env.STRIPE_SECRET_KEY)
+  const supabaseAdmin = createClient(process.env.VITE_SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY)
 
   const sig = req.headers['stripe-signature']
   const buf = await buffer(req)
